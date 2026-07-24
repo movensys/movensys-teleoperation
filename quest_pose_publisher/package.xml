@@ -9,6 +9,7 @@
 
   <exec_depend>rclpy</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
   <!-- isaacteleop is a pip package (not a rosdep key); install it into the
        same Python interpreter that runs this node: pip install isaacteleop -->
