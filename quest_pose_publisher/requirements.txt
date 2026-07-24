@@ -1,0 +1,22 @@
+# Python (pip) dependencies for quest_pose_publisher.
+#
+# Install into a virtual environment created with --system-site-packages so the
+# ROS 2 Python packages stay visible:
+#     source /opt/ros/humble/setup.bash    # or /opt/ros/jazzy/setup.bash
+#     python3 -m venv --system-site-packages .venv
+#     source .venv/bin/activate
+#     pip install -r requirements.txt
+#
+# NOTE: rclpy and geometry_msgs are NOT listed here — they ship with your ROS 2
+# distro (installed via apt/rosdep), not pip. --system-site-packages is what
+# makes them importable from inside the venv. See package.xml for those.
+
+# Isaac Teleop: CloudXR launcher + OpenXR/DeviceIO controller tracking.
+# The [cloudxr] extra pulls the CloudXR launcher's runtime deps (websockets>=14
+# for WSS/WebRTC signalling); the base package alone is not enough to start the
+# CloudXR runtime.
+isaacteleop[cloudxr]>=1.3.131
+
+# numpy 2.x is pulled in by isaacteleop; frame_convert.py is written against it
+# (and deliberately avoids scipy to dodge the numpy 1.x/2.x binary mismatch).
+numpy>=2.0

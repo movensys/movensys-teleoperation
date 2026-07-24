@@ -1,0 +1,55 @@
+name: Lint
+
+on:
+  pull_request:
+    branches: [main, devel]
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    name: Lint (${{ matrix.ros_distro }})
+    runs-on: ${{ matrix.os }}
+    container: ros:${{ matrix.ros_distro }}-ros-base
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ros_distro: humble
+            os: ubuntu-22.04
+          - ros_distro: jazzy
+            os: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install lint tooling
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ros-${{ matrix.ros_distro }}-ament-flake8 \
+            ros-${{ matrix.ros_distro }}-ament-pep257 \
+            ros-${{ matrix.ros_distro }}-ament-copyright \
+            ros-${{ matrix.ros_distro }}-ament-xmllint
+
+      - name: ament_flake8 (all Python)
+        run: |
+          source /opt/ros/${{ matrix.ros_distro }}/setup.bash
+          ament_flake8 --config ament_flake8.ini \
+            quest_pose_publisher/launch \
+            quest_pose_publisher/quest_pose_publisher
+
+      - name: ament_pep257 (all Python)
+        run: |
+          source /opt/ros/${{ matrix.ros_distro }}/setup.bash
+          ament_pep257 \
+            quest_pose_publisher/launch \
+            quest_pose_publisher/quest_pose_publisher
+
+      - name: ament_xmllint (package.xml)
+        run: |
+          source /opt/ros/${{ matrix.ros_distro }}/setup.bash
+          ament_xmllint \
+            quest_pose_publisher/package.xml

@@ -1,0 +1,55 @@
+services:
+  movensys_teleoperation:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: general.Dockerfile
+      network: host
+      args:
+        - ROS_DISTRO=${ROS_DISTRO:-jazzy}
+        - HOST_USER_UID=${HOST_USER_UID:-1000}
+        - HOST_USER_GID=${HOST_USER_GID:-1000}
+    image: ${IMAGE_NAME}
+    container_name: ${CONTAINER_NAME}
+    privileged: true
+    network_mode: host
+    ipc: host
+    working_dir: /home/admin/workspaces/movensys_ws
+    entrypoint: ["/ros_entrypoint.sh"]
+    stdin_open: true
+    tty: true
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID}
+      - HOST_USER_UID=${HOST_USER_UID}
+      - HOST_USER_GID=${HOST_USER_GID}
+      - USER=${USER}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION}
+      - CYCLONEDDS_URI=file:///home/admin/workspaces/cyclonedds.xml
+      - DISPLAY
+      - QT_X11_NO_MITSHM=1
+      - ROS_DISTRO=${ROS_DISTRO}
+    volumes:
+      - ${MOVENSYS_TELEOPERATION_PACKAGES}:/home/admin/workspaces/movensys_ws/src/movensys-teleoperation:rw
+      - ${CYCLONEDDS_DIR}:/home/admin/workspaces/cyclonedds.xml:ro
+      - /etc/localtime:/etc/localtime:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /dev/dri:/dev/dri
+    devices:
+      - /dev/dri
+    command: ["/bin/bash","-lc",
+              "sudo chown -R admin:admin /home/admin/workspaces/movensys_ws && \
+               source /opt/ros/${ROS_DISTRO}/setup.bash && \
+
+               echo ====== Install quest_pose_publisher pip deps ======= && \
+               python3 -m pip install --break-system-packages --ignore-installed \
+                 -r src/movensys-teleoperation/quest_pose_publisher/requirements.txt && \
+
+               cd /home/admin/workspaces/movensys_ws && \
+               echo ====== Build movensys_teleoperation ======= && \
+               colcon build --symlink-install && \
+
+               echo ====== Build Terminated ======= && \
+               source /home/admin/workspaces/movensys_ws/install/setup.bash && \
+               export RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION} && \
+               exec bash"
+              ]

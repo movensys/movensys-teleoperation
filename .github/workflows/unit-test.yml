@@ -1,0 +1,66 @@
+name: Unit Tests
+
+on:
+  pull_request:
+    branches: [main, devel]
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: colcon test (${{ matrix.ros_distro }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ros_distro: humble
+            os: ubuntu-22.04
+          - ros_distro: jazzy
+            os: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup ROS ${{ matrix.ros_distro }}
+        uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: ${{ matrix.ros_distro }}
+
+      - name: Setup workspace
+        run: |
+          mkdir -p ~/movensys_ws/src
+          ln -s ${{ github.workspace }} ~/movensys_ws/src/movensys-teleoperation
+
+      - name: rosdep install
+        run: |
+          sudo apt-get update
+          sudo rosdep init || true
+          rosdep update
+          cd ~/movensys_ws
+          rosdep install --from-paths src --ignore-src -y \
+            --rosdistro ${{ matrix.ros_distro }}
+
+      - name: colcon build
+        run: |
+          source /opt/ros/${{ matrix.ros_distro }}/setup.bash
+          cd ~/movensys_ws
+          colcon build --symlink-install \
+            --packages-select quest_pose_publisher
+
+      # The package's tests are ament lint tests (copyright/flake8/pep257) that
+      # do NOT import the node, so they run without isaacteleop or a GPU. Any
+      # future test that imports quest_pose_node must first
+      # `pip install isaacteleop numpy>=2` here (may not install on headless
+      # runners) — scope such tests to skip when the import is unavailable.
+      - name: colcon test
+        run: |
+          source /opt/ros/${{ matrix.ros_distro }}/setup.bash
+          cd ~/movensys_ws
+          source install/setup.bash
+          colcon test --packages-select quest_pose_publisher \
+            --event-handlers console_cohesion+
+          colcon test-result --verbose

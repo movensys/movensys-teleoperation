@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>quest_pose_publisher</name>
+  <version>0.1.0</version>
+  <description>Publish 6DoF Meta Quest controller pose as ROS 2 PoseStamped topics via Isaac Teleop.</description>
+  <maintainer email="mohsinariv@gmail.com">mali</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <!-- isaacteleop is a pip package (not a rosdep key); install it into the
+       same Python interpreter that runs this node: pip install isaacteleop -->
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

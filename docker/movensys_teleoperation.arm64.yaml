@@ -1,0 +1,14 @@
+services:
+  movensys_teleoperation:
+    build:
+      args:
+        - ARCH=arm64
+    environment:
+      - XAUTHORITY=/run/user/1000/gdm/Xauthority
+    volumes:
+      - /run/user/1000/gdm:/run/user/1000/gdm:ro
+    gpus: all
+    group_add:
+      - "0"   # root group — nvidia-container-toolkit ≥1.18 mounts Jetson GPU devices as root:root (not root:video)
+    # NOTE: CloudXR host-serving is x86-oriented; this arm64/Jetson overlay is
+    # provided for parity and is untested for the live Quest pose stream.
