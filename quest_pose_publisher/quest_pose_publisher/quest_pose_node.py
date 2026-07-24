@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Publish 6DoF Meta Quest controller pose as ROS 2 PoseStamped topics.
+"""
+Publish 6DoF Meta Quest controller pose as ROS 2 PoseStamped topics.
 
 Pipeline: Quest (WebXR) -> CloudXR runtime -> headless OpenXR session ->
 Isaac Teleop ControllerTracker -> this node -> ROS 2 topics.
@@ -109,7 +110,8 @@ class QuestPoseNode(Node):
         return msg
 
     def _inputs_to_joy(self, inputs, now) -> Joy:
-        """Map an Isaac Teleop ControllerInputState to a sensor_msgs/Joy.
+        """
+        Map an Isaac Teleop ControllerInputState to a sensor_msgs/Joy.
 
         axes    = [thumbstick_x, thumbstick_y, trigger_value, squeeze_value]
         buttons = [primary_click, secondary_click, thumbstick_click, menu_click]
@@ -153,7 +155,8 @@ class QuestPoseNode(Node):
 
     # ---------------------------------------------------------------------
     def _session_loop(self, launcher: CloudXRLauncher) -> None:
-        """Open XR + DeviceIO sessions and stream poses until shutdown.
+        """
+        Open XR + DeviceIO sessions and stream poses until shutdown.
 
         Retries the whole session while the runtime is alive but no client has
         connected yet, mirroring isaacteleop's reference ROS 2 node.

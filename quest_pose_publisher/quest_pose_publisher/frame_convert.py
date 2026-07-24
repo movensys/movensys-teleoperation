@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""OpenXR -> ROS coordinate-frame conversion (pure numpy, no scipy).
+"""
+OpenXR -> ROS coordinate-frame conversion (pure numpy, no scipy).
 
 OpenXR uses a right-handed, Y-up frame:  +X right, +Y up, -Z forward.
 ROS (REP-103) uses a right-handed, Z-up frame: +X forward, +Y left, +Z up.
@@ -37,7 +38,7 @@ _R = np.array(
 
 
 def _quat_to_mat(q) -> np.ndarray:
-    """q = [x, y, z, w] (assumed normalized) -> 3x3 rotation matrix."""
+    """Convert quaternion [x, y, z, w] (assumed normalized) to a 3x3 rotation matrix."""
     x, y, z, w = q
     return np.array(
         [
@@ -93,7 +94,8 @@ def xr_orientation_to_ros(orientation) -> np.ndarray:
 
 
 def apply_yaw_offset(quat_xyzw: np.ndarray, position: np.ndarray, yaw_rad: float):
-    """Rotate the whole pose about the ROS +Z (up) axis by yaw_rad.
+    """
+    Rotate the whole pose about the ROS +Z (up) axis by yaw_rad.
 
     Use this to align the operator's facing direction with world +X if the
     default reference-space origin points the wrong way. Returns (pos, quat).

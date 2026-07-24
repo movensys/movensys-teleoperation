@@ -15,7 +15,10 @@ setup(
     zip_safe=True,
     maintainer="mali",
     maintainer_email="mohsinariv@gmail.com",
-    description="Publish 6DoF Meta Quest controller pose as ROS 2 PoseStamped topics via Isaac Teleop.",
+    description=(
+        "Publish 6DoF Meta Quest controller pose as ROS 2 "
+        "PoseStamped topics via Isaac Teleop."
+    ),
     license="Apache-2.0",
     tests_require=["pytest"],
     entry_points={
