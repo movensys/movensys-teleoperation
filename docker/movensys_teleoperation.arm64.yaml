@@ -7,8 +7,18 @@ services:
       - XAUTHORITY=/run/user/1000/gdm/Xauthority
     volumes:
       - /run/user/1000/gdm:/run/user/1000/gdm:ro
-    gpus: all
+    # `gpus: all` requires Compose >= 2.30; this deploy block is the portable
+    # equivalent and works on the 2.24.x shipped with Ubuntu 24.04.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
     group_add:
       - "0"   # root group — nvidia-container-toolkit ≥1.18 mounts Jetson GPU devices as root:root (not root:video)
-    # NOTE: CloudXR host-serving is x86-oriented; this arm64/Jetson overlay is
-    # provided for parity and is untested for the live Quest pose stream.
+    # NOTE: CloudXR host-serving is x86-oriented and Thor is not in CloudXR 6.2's
+    # supported-GPU list (the runtime logs "Unsupported GPU detected!"), but this
+    # overlay is verified end to end on Jetson Thor with a real Quest 2:
+    # both controllers register and controller_pose_* publishes at ~55 Hz.
