@@ -135,9 +135,13 @@ class QuestPoseNode(Node):
 
     def _publish_controller(self, tracked, now, pose_pub, joy_pub) -> None:
         """Publish pose + joy for one controller from a single tracked snapshot."""
-        data = tracked.data
-        if data is None:
+        if tracked is None:
             return  # controller inactive / not tracked this frame
+        # isaacteleop <1.5 wrapped the snapshot in an object with a ``.data``
+        # attribute; >=1.5 returns the ControllerSnapshot directly.
+        data = getattr(tracked, "data", tracked)
+        if data is None:
+            return
         msg = self._controller_to_msg(data, now)
         if msg is not None:
             pose_pub.publish(msg)
