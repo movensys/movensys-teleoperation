@@ -167,6 +167,15 @@ its default `(0.400, -0.250, 1.500)`. The controller had not disconnected: it wa
 still registered and still publishing at rate. Reload the client page to get a
 fresh IWER instance with default device poses.
 
+**If a controller starts jumping around in the web UI**, disconnect and
+reconnect **both** controllers: click the red ✕ in the header of the
+`Controller [L]` and `Controller [R]` panels (bottom corners of the page), then
+click the plug icon that replaces it to reconnect each one. This clears the
+jumping. While a controller is disconnected its 3D gizmo is hidden and both of
+its topics (`controller_pose_*` and `joy_*`) go silent, so do not mistake that
+for a crash — they resume on reconnect. The ↺ "Reset device transforms" button
+in the top toolbar only restores poses; it does not reconnect a controller.
+
 [iwer]: https://github.com/meta-quest/immersive-web-emulation-runtime
 
 ## 3.6 Troubleshooting
